@@ -1,0 +1,3 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- no permissions: the fake cloud answers every request in the process, with no network -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" />

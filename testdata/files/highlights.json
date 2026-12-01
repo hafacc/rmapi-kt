@@ -1,0 +1,36 @@
+{
+    "highlights": [
+        [
+            {
+                "color": 3,
+                "length": 14,
+                "rects": [
+                    {
+                        "height": 15,
+                        "width": 120.5,
+                        "x": 72,
+                        "y": 1.0
+                    }
+                ],
+                "start": 1024,
+                "text": "a quoted line,"
+            },
+            {
+                "color": 3,
+                "length": 9,
+                "rects": [
+                    {
+                        "height": 15.0,
+                        "width": 64.25,
+                        "x": 72.0,
+                        "y": 18,
+                        "zIndex": 2
+                    }
+                ],
+                "start": 1039,
+                "text": "and more."
+            }
+        ]
+    ],
+    "version": 2
+}

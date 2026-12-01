@@ -1,0 +1,21 @@
+{
+    "author": "Custom",
+    "categories": ["Lines"],
+    "constants": [
+        { "spacing": 52 },
+        { "margin": 120.5 }
+    ],
+    "formatVersion": 1,
+    "iconData": "",
+    "items": [
+        {
+            "type": "path",
+            "data": ["M", 0, "spacing", "L", "templateWidth", 1.0]
+        }
+    ],
+    "labels": ["lined"],
+    "name": "Ruled",
+    "orientation": "portrait",
+    "supportedScreens": ["rm2", "rmPP"],
+    "templateVersion": "1.0.0"
+}

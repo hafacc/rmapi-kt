@@ -1,0 +1,13 @@
+[
+{"platform":"jvm OpenJDK 64-Bit Server VM 21.0.12.1","scenario":"call.1000","wall_ms":6.450416,"cpu_ms":8.106,"down":1000,"up":0,"allocated_bytes":5607376,"javaHeap":8779768,"nativeHeap":27125392},
+{"platform":"jvm OpenJDK 64-Bit Server VM 21.0.12.1","scenario":"page.open.100","wall_ms":1.828458,"cpu_ms":3.361,"down":3,"up":2,"allocated_bytes":238216,"javaHeap":6780856,"nativeHeap":39041888},
+{"platform":"jvm OpenJDK 64-Bit Server VM 21.0.12.1","scenario":"page.draw1.100","wall_ms":0.681667,"cpu_ms":0.734,"down":2,"up":0,"allocated_bytes":41440,"javaHeap":8383136,"nativeHeap":39339792},
+{"platform":"jvm OpenJDK 64-Bit Server VM 21.0.12.1","scenario":"page.draw500.100","wall_ms":3.13625,"cpu_ms":3.212,"down":2,"up":0,"allocated_bytes":2086232,"javaHeap":23490152,"nativeHeap":46285424},
+{"platform":"jvm OpenJDK 64-Bit Server VM 21.0.12.1","scenario":"page.changes.100","wall_ms":0.139042,"cpu_ms":0.172,"down":1,"up":0,"allocated_bytes":14312,"javaHeap":8583816,"nativeHeap":43994656},
+{"platform":"jvm OpenJDK 64-Bit Server VM 21.0.12.1","scenario":"page.open.5000","wall_ms":8.230417,"cpu_ms":12.919,"down":3,"up":2,"allocated_bytes":8621616,"javaHeap":21167768,"nativeHeap":47076736},
+{"platform":"jvm OpenJDK 64-Bit Server VM 21.0.12.1","scenario":"page.draw1.5000","wall_ms":0.81125,"cpu_ms":0.865,"down":2,"up":0,"allocated_bytes":41264,"javaHeap":30119288,"nativeHeap":75163488},
+{"platform":"jvm OpenJDK 64-Bit Server VM 21.0.12.1","scenario":"page.draw500.5000","wall_ms":3.444958,"cpu_ms":3.621,"down":2,"up":0,"allocated_bytes":2086016,"javaHeap":45107000,"nativeHeap":81790464},
+{"platform":"jvm OpenJDK 64-Bit Server VM 21.0.12.1","scenario":"page.changes.5000","wall_ms":0.177834,"cpu_ms":0.176,"down":1,"up":0,"allocated_bytes":15248,"javaHeap":30211112,"nativeHeap":76289568},
+{"platform":"jvm OpenJDK 64-Bit Server VM 21.0.12.1","scenario":"list.1400","wall_ms":103.195945,"cpu_ms":533.766,"down":1,"up":6,"allocated_bytes":26240544,"javaHeap":7392384,"nativeHeap":64766032},
+{"platform":"jvm OpenJDK 64-Bit Server VM 21.0.12.1","scenario":"list.5000","wall_ms":313.925425,"cpu_ms":1567.06,"down":1,"up":12,"allocated_bytes":89620192,"javaHeap":9992832,"nativeHeap":75262288}
+]

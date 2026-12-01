@@ -1,0 +1,1 @@
+{"name":"Ruled","author":"Custom","iconData":"","categories":["Lines"],"labels":["lined"],"orientation":"portrait","templateVersion":"1.0.0","supportedScreens":["rm2","rmPP"],"items":[{"type":"path","data":["M",0,"spacing","L","templateWidth",1.0]}],"constants":[{"spacing":52},{"margin":120.5}],"formatVersion":1}

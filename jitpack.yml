@@ -1,4 +1,7 @@
+# JitPack builds rmapi-kt from a tag <version> and serves it as
+# com.github.hafacc.rmapi-kt:rmapi-kt and com.github.hafacc.rmapi-kt:rmapi-kt-testing at that tag.
+# The script installs Rust, cargo-ndk and the NDK, then builds the Android library.
 jdk:
   - openjdk17
 install:
-  - ./gradlew publishToMavenLocal -x test
+  - sh jitpack/build.sh

@@ -1,0 +1,70 @@
+# cargo-deny's checks over the uniffi bindings' dependencies, run by hafacc/rmapi's kt-build.yml:
+#   cargo deny --all-features check
+
+[graph]
+all-features = true
+
+[advisories]
+# every advisory fails the check, unmaintained and unsound crates included; an exception
+# goes in `ignore` with the advisory's id and why it does not apply
+unmaintained = "all"
+yanked = "deny"
+ignore = [
+    # basic-toml, unmaintained with no successor release: askama reads uniffi-bindgen's
+    # templates' config with it while the bindings are generated, and nothing ships it
+    { id = "RUSTSEC-2026-0374", reason = "build-time only, through uniffi-bindgen's askama" },
+]
+
+[licenses]
+# the licenses the dependency tree uses, all permissive; MPL-2.0 only where it is named below
+allow = [
+    "Apache-2.0",
+    "MIT",
+    "Unicode-3.0",
+    "Zlib",
+]
+confidence-threshold = 0.9
+exceptions = [
+    # uniffi, the Kotlin bindings' generator and runtime: file-level copyleft over its own
+    # source, which is linked as-is
+    { allow = ["MPL-2.0"], crate = "uniffi" },
+    { allow = ["MPL-2.0"], crate = "uniffi_bindgen" },
+    { allow = ["MPL-2.0"], crate = "uniffi_core" },
+    { allow = ["MPL-2.0"], crate = "uniffi_internal_macros" },
+    { allow = ["MPL-2.0"], crate = "uniffi_macros" },
+    { allow = ["MPL-2.0"], crate = "uniffi_meta" },
+    { allow = ["MPL-2.0"], crate = "uniffi_pipeline" },
+    { allow = ["MPL-2.0"], crate = "uniffi_udl" },
+    # imbl, the persistent maps the sync library's tree is held in: the same file-level
+    # copyleft, linked as-is
+    { allow = ["MPL-2.0"], crate = "imbl" },
+    { allow = ["MPL-2.0"], crate = "imbl-sized-chunks" },
+]
+
+[licenses.private]
+# the workspace's own crates, and rmapi-rs
+ignore = true
+
+[bans]
+# two versions of one crate cost build time and size, so a new pair fails the check; the
+# pairs the tree has today, each from dependencies agreeing on nothing newer, are in `skip`
+multiple-versions = "deny"
+wildcards = "deny"
+allow-wildcard-paths = true
+deny = [
+    # tls is rustls throughout, so no build needs a system openssl
+    { crate = "native-tls", reason = "tls is rustls" },
+    { crate = "openssl", reason = "tls is rustls" },
+    { crate = "openssl-sys", reason = "tls is rustls" },
+]
+# the older version of each pair, with the dependency that still asks for it; a pair that
+# only tests bring in is not counted
+skip = [
+    { crate = "cpufeatures@0.2", reason = "const-hex, on x86" },
+    { crate = "syn@2", reason = "uniffi's macros, and scroll's under uniffi-bindgen; not yet on syn 3" },
+]
+
+[sources]
+unknown-registry = "deny"
+unknown-git = "deny"
+allow-registry = ["https://github.com/rust-lang/crates.io-index"]

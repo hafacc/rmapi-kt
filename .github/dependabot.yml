@@ -1,10 +1,18 @@
+# Pull requests here get no build: take an update by moving hafacc/rmapi's kotlin submodule to
+# it, whose pull request builds and tests it.
 version: 2
 updates:
   - package-ecosystem: gradle
     directory: /
     schedule:
       interval: monthly
-  - package-ecosystem: github-actions
-    directory: /
+    # a new version waits a week, so a bad release is usually pulled before it is offered
+    cooldown:
+      default-days: 7
+  # a cargo workspace of its own, with its own lockfile
+  - package-ecosystem: cargo
+    directory: /ffi
     schedule:
       interval: monthly
+    cooldown:
+      default-days: 7

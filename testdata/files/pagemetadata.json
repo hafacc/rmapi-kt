@@ -1,0 +1,12 @@
+{
+    "layers": [
+        {
+            "name": "Layer 1"
+        },
+        {
+            "name": "Sketch",
+            "visible": false
+        }
+    ],
+    "scale": 1.5
+}

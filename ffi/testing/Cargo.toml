@@ -1,0 +1,22 @@
+[package]
+name = "rmapi-ffi-testing"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.100"
+description = "uniffi exports of rmapi-rs's fake cloud, for rmapi-kt-testing"
+license = "MIT"
+publish = false
+
+[lib]
+name = "rmapi_ffi_testing"
+# a library of its own, which only rmapi-kt-testing ships, so the fake cloud stays out of
+# the one rmapi-kt ships
+crate-type = ["cdylib"]
+
+[dependencies]
+# the version rmapi-ffi pins, with the fake cloud
+rmapi = { package = "rmapi-rs", version = "=0.1.3", default-features = false, features = ["testing"] }
+uniffi = "0.32"
+
+[lints]
+workspace = true

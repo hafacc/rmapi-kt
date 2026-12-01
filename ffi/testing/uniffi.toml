@@ -1,0 +1,6 @@
+[bindings.kotlin]
+# rmapi-kt-testing's internals, made internal by the Gradle build; its public classes wrap them.
+# They load this crate's own library, which only rmapi-kt-testing ships.
+package_name = "cc.hafa.rmapikt.testing.ffi"
+cdylib_name = "rmapi_ffi_testing"
+generate_immutable_records = true

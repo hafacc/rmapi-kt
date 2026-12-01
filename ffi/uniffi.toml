@@ -1,0 +1,103 @@
+[bindings.kotlin]
+# the bindings are rmapi-kt's internals, made internal by the Gradle build; its public classes
+# wrap them
+package_name = "cc.hafa.rmapikt.ffi"
+cdylib_name = "rmapi_ffi"
+generate_immutable_records = true
+
+# each buffer crosses as a payload of bytes and is handed to the decoder of its name, which
+# the Kotlin module writes by hand; the bindings want a way back too, which nothing takes
+[bindings.kotlin.custom_types.LibraryItems]
+lift = "LibraryItems({}.bytes())"
+lower = "payload({}.bytes)"
+
+[bindings.kotlin.custom_types.LibraryChanges]
+lift = "LibraryChanges({}.bytes())"
+lower = "payload({}.bytes)"
+
+[bindings.kotlin.custom_types.ItemListing]
+lift = "ItemListing({}.bytes())"
+lower = "payload({}.bytes)"
+
+[bindings.kotlin.custom_types.PageChanges]
+lift = "PageChanges({}.bytes())"
+lower = "payload({}.bytes)"
+
+[bindings.kotlin.custom_types.TemplateMarks]
+lift = "TemplateMarks({}.bytes())"
+lower = "payload({}.bytes)"
+
+# byte arrays to Kotlin, which copies many of them out of the core's memory in one move, and
+# into it in one
+[bindings.kotlin.custom_types.Bytes]
+type_name = "ByteArray"
+lift = "{}.bytes()"
+lower = "payload({})"
+
+# the ids, hashes and tokens are the public value classes, made from the core's text
+[bindings.kotlin.custom_types.ItemId]
+type_name = "ItemId"
+imports = ["cc.hafa.rmapikt.ItemId"]
+lift = "ItemId({})"
+lower = "{}.value"
+
+[bindings.kotlin.custom_types.PageId]
+type_name = "PageId"
+imports = ["cc.hafa.rmapikt.PageId"]
+lift = "PageId({})"
+lower = "{}.value"
+
+[bindings.kotlin.custom_types.InstallId]
+type_name = "InstallId"
+imports = ["cc.hafa.rmapikt.files.page.InstallId"]
+lift = "InstallId({})"
+lower = "{}.value"
+
+[bindings.kotlin.custom_types.FileHash]
+type_name = "FileHash"
+imports = ["cc.hafa.rmapikt.FileHash"]
+lift = "FileHash({})"
+lower = "{}.value"
+
+[bindings.kotlin.custom_types.DeviceId]
+type_name = "DeviceId"
+imports = ["cc.hafa.rmapikt.DeviceId"]
+lift = "DeviceId({})"
+lower = "{}.value"
+
+[bindings.kotlin.custom_types.AccountId]
+type_name = "AccountId"
+imports = ["cc.hafa.rmapikt.AccountId"]
+lift = "AccountId({})"
+lower = "{}.value"
+
+[bindings.kotlin.custom_types.DeviceToken]
+type_name = "DeviceToken"
+imports = ["cc.hafa.rmapikt.DeviceToken"]
+lift = "DeviceToken({})"
+lower = "{}.value"
+
+[bindings.kotlin.custom_types.SessionToken]
+type_name = "SessionToken"
+imports = ["cc.hafa.rmapikt.SessionToken"]
+lift = "SessionToken({})"
+lower = "{}.value"
+
+[bindings.kotlin.custom_types.Generation]
+type_name = "Generation"
+imports = ["cc.hafa.rmapikt.raw.Generation"]
+lift = "Generation({}.toLong())"
+lower = "{}.value.toULong()"
+
+# a page's lasting ids cross as their twenty-five bytes
+[bindings.kotlin.custom_types.LayerId]
+type_name = "LayerId"
+imports = ["cc.hafa.rmapikt.files.page.LayerId"]
+lift = "LayerId({})"
+lower = "{}.raw"
+
+[bindings.kotlin.custom_types.DrawnId]
+type_name = "DrawnId"
+imports = ["cc.hafa.rmapikt.files.page.DrawnId"]
+lift = "DrawnId({})"
+lower = "{}.raw"

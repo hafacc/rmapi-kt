@@ -1,0 +1,321 @@
+[package]
+name = "rmapi-ffi"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.100"
+description = "uniffi exports of rmapi-rs, for rmapi-kt"
+license = "MIT"
+publish = false
+
+[lib]
+name = "rmapi_ffi"
+# rlib too, so an app's own uniffi crate can depend on this and ship one library with both
+# sets of exports
+crate-type = ["cdylib", "rlib"]
+
+[[bin]]
+name = "uniffi-bindgen"
+required-features = ["bindgen"]
+
+[features]
+# the bindings generator, which the Gradle build runs against the built library
+bindgen = ["uniffi/cli"]
+
+[dependencies]
+async-lock = "3.4.2"
+async-trait = "0.1"
+futures-util = { version = "0.3.33", default-features = false, features = ["alloc"] }
+getrandom = "0.4"
+# pinned to a published release, so a change to the core reaches rmapi-kt only with a new release
+rmapi = { package = "rmapi-rs", version = "=0.1.3", default-features = false, features = ["archive", "bindings", "client", "library", "page", "template"] }
+serde = "1.0"
+serde_json = { version = "1.0", features = ["preserve_order"] }
+uniffi = "0.32"
+
+[lints]
+workspace = true
+
+# a copy of [lints] in rust/Cargo.toml, which this workspace cannot inherit;
+# .github/lints-agree.py fails CI when they differ. Each crate forbids unsafe code.
+[workspace.lints.rust]
+future_incompatible = { level = "warn", priority = -1 }
+keyword_idents = { level = "warn", priority = -1 }
+let_underscore = { level = "warn", priority = -1 }
+nonstandard_style = { level = "warn", priority = -1 }
+rust_2018_idioms = { level = "warn", priority = -1 }
+rust_2024_compatibility = { level = "warn", priority = -1 }
+unused = { level = "warn", priority = -1 }
+ambiguous_negative_literals = "warn"
+deref_into_dyn_supertrait = "warn"
+ffi_unwind_calls = "warn"
+impl_trait_redundant_captures = "warn"
+macro_use_extern_crate = "warn"
+meta_variable_misuse = "warn"
+missing_copy_implementations = "warn"
+missing_debug_implementations = "warn"
+missing_docs = "warn"
+non_ascii_idents = "warn"
+redundant_imports = "warn"
+redundant_lifetimes = "warn"
+single_use_lifetimes = "warn"
+trivial_casts = "warn"
+trivial_numeric_casts = "warn"
+unexpected_cfgs = { level = "warn", check-cfg = ["cfg(fuzzing)", "cfg(docsrs)"] }
+unit_bindings = "warn"
+unnameable_types = "warn"
+unreachable_pub = "warn"
+unsafe_code = "deny"
+unstable_features = "warn"
+unused_lifetimes = "warn"
+unused_macro_rules = "warn"
+unused_qualifications = "warn"
+# Off, each for the reason beside it:
+# `let _ =` is how this code drops a result it has chosen to ignore
+let_underscore_drop = "allow"
+# the retry and fan-out helpers take `Fn() -> impl Future`, which an async closure's
+# borrowing future does not always fit
+closure_returning_async_block = "allow"
+# a package's library, binary and tests share one dependency list, so each names crates
+# the others use
+unused_crate_dependencies = "allow"
+# which enums it flags depends on the target's pointer width, so no expect holds on both
+# wasm and a 64-bit host
+variant_size_differences = "allow"
+# `#[must_use]` marks the results that matter; a map insert's old value is dropped all over
+unused_results = "allow"
+
+[workspace.lints.rustdoc]
+bare_urls = "warn"
+broken_intra_doc_links = "warn"
+invalid_codeblock_attributes = "warn"
+invalid_html_tags = "warn"
+invalid_rust_codeblocks = "warn"
+missing_crate_level_docs = "warn"
+private_intra_doc_links = "warn"
+redundant_explicit_links = "warn"
+unescaped_backticks = "warn"
+
+[workspace.lints.clippy]
+cargo = { level = "warn", priority = -1 }
+nursery = { level = "warn", priority = -1 }
+pedantic = { level = "warn", priority = -1 }
+# Off from the groups above, each for the reason beside it:
+# wasm's futures hold `JsValue`s, so the core's futures are `Send` only where the platform's are
+future_not_send = "allow"
+# deny.toml lists the duplicate versions the dependency tree is allowed
+multiple_crate_versions = "allow"
+# a `match` or `if let` with an explicit `else` reads plainer than `map_or_else` over two closures
+option_if_let_else = "allow"
+# `pub(crate)` in a private module is what rustc's `unreachable_pub` asks for
+redundant_pub_crate = "allow"
+# it asks for a `drop` a line or two before the scope ends; a guard that must go early is scoped
+significant_drop_tightening = "allow"
+# Rust must return errors, never panic: a panic in wasm leaves the module unusable, and one
+# across uniffi is an exception the caller never declared. Tests may (clippy.toml), and
+# library crates allow the arithmetic and indexing lints under cfg(test).
+arithmetic_side_effects = "warn"
+expect_used = "warn"
+indexing_slicing = "warn"
+panic = "warn"
+print_stderr = "warn"
+print_stdout = "warn"
+string_slice = "warn"
+todo = "warn"
+unimplemented = "warn"
+unreachable = "warn"
+unwrap_used = "warn"
+# the rest of the restriction lints the code holds to
+allow_attributes = "warn"
+allow_attributes_without_reason = "warn"
+as_pointer_underscore = "warn"
+as_underscore = "warn"
+cfg_not_test = "warn"
+clone_on_ref_ptr = "warn"
+create_dir = "warn"
+dbg_macro = "warn"
+decimal_literal_representation = "warn"
+default_union_representation = "warn"
+disallowed_script_idents = "warn"
+doc_include_without_cfg = "warn"
+empty_drop = "warn"
+empty_enum_variants_with_brackets = "warn"
+empty_structs_with_brackets = "warn"
+error_impl_error = "warn"
+exit = "warn"
+filetype_is_file = "warn"
+float_cmp_const = "warn"
+fn_to_numeric_cast_any = "warn"
+get_unwrap = "warn"
+host_endian_bytes = "warn"
+if_then_some_else_none = "warn"
+infinite_loop = "warn"
+inline_modules = "warn"
+iter_over_hash_type = "warn"
+large_include_file = "warn"
+lossy_float_literal = "warn"
+map_with_unused_argument_over_ranges = "warn"
+mem_forget = "warn"
+min_ident_chars = "warn"
+missing_assert_message = "warn"
+missing_asserts_for_indexing = "warn"
+mixed_read_write_in_expression = "warn"
+mod_module_files = "warn"
+modulo_arithmetic = "warn"
+multiple_unsafe_ops_per_block = "warn"
+mutex_atomic = "warn"
+mutex_integer = "warn"
+needless_raw_strings = "warn"
+non_zero_suggestions = "warn"
+panic_in_result_fn = "warn"
+partial_pub_fields = "warn"
+pathbuf_init_then_push = "warn"
+pointer_format = "warn"
+precedence_bits = "warn"
+pub_without_shorthand = "warn"
+rc_buffer = "warn"
+rc_mutex = "warn"
+redundant_test_prefix = "warn"
+redundant_type_annotations = "warn"
+ref_patterns = "warn"
+rest_pat_in_fully_bound_structs = "warn"
+return_and_then = "warn"
+same_name_method = "warn"
+semicolon_inside_block = "warn"
+separated_literal_suffix = "warn"
+single_char_lifetime_names = "warn"
+str_to_string = "warn"
+string_add = "warn"
+string_lit_chars_any = "warn"
+suspicious_xor_used_as_pow = "warn"
+try_err = "warn"
+undocumented_unsafe_blocks = "warn"
+unnecessary_rest_pattern = "warn"
+unnecessary_safety_comment = "warn"
+unnecessary_safety_doc = "warn"
+unnecessary_self_imports = "warn"
+unneeded_field_pattern = "warn"
+unused_result_ok = "warn"
+unused_trait_names = "warn"
+use_debug = "warn"
+verbose_file_reads = "warn"
+# Restriction lints left off (they are allow by default), each for the reason above it:
+# a std item used once is named by its path where it is used
+absolute_paths = "allow"
+# the crates use std, so `core::` and `alloc::` paths would say nothing
+alloc_instead_of_core = "allow"
+std_instead_of_alloc = "allow"
+std_instead_of_core = "allow"
+# items are ordered by what a reader needs first, not by name
+arbitrary_source_item_ordering = "allow"
+# the pedantic `cast_*` lints flag each cast that can lose a value; the rest are `usize` to
+# `u64` and `u32` to `usize`
+as_conversions = "allow"
+# a test that only cares whether a call failed says so with `is_err`, and the lint has no test
+# switch
+assertions_on_result_states = "allow"
+# the file and wire formats fix their byte order, which the code has to name
+big_endian_bytes = "allow"
+little_endian_bytes = "allow"
+# a score with no fix to offer; pedantic's `too_many_lines` already bounds a function
+cognitive_complexity = "allow"
+# a literal's type is inferred from where it goes
+default_numeric_fallback = "allow"
+# a module's main type lives in the module's own file
+definition_in_module_root = "allow"
+# contradicts the doc style: a one-line doc is a phrase with no period
+doc_paragraphs_missing_punctuation = "allow"
+# an `else if` chain that acts in some cases needs no empty `else`
+else_if_without_else = "allow"
+# a type that mirrors a fixed format or is a whole value is frozen on purpose; the ones expected
+# to grow are `#[non_exhaustive]`
+exhaustive_enums = "allow"
+exhaustive_structs = "allow"
+# fields are shared inside the crate with `pub(crate)`
+field_scoped_visibility_modifiers = "allow"
+# pen points and timestamps are floats
+float_arithmetic = "allow"
+# arguments are taken as `impl Trait` throughout: no caller names the type
+impl_trait_in_params = "allow"
+# contradicts `needless_return`, which the code follows
+implicit_return = "allow"
+# a contradicting pair, and there is no assembly
+inline_asm_x86_att_syntax = "allow"
+inline_asm_x86_intel_syntax = "allow"
+# a short bound is written inline and a long one in a `where` clause
+inline_trait_bounds = "allow"
+# floor division of counts and sizes is what is meant where it is written
+integer_division = "allow"
+# `&bytes[..]` says "as a slice" more plainly than `&**bytes`
+deref_by_slicing = "allow"
+# for constant-time code, which this is not
+integer_division_remainder_used = "allow"
+# `let _ =` is how this code drops a result it has chosen to ignore
+let_underscore_must_use = "allow"
+let_underscore_untyped = "allow"
+# an error variant names the failure, and drops a cause that says nothing more
+map_err_ignore = "allow"
+# a private item's doc is optional
+missing_docs_in_private_items = "allow"
+# inlining across crates is left to the compiler
+missing_inline_in_public_items = "allow"
+# a default method is there to be used
+missing_trait_methods = "allow"
+# names are read at the crate root, where `LibraryError` and `merge_content` need the word
+module_name_repetitions = "allow"
+# the library's impl blocks are split by what they do, one file each
+multiple_inherent_impl = "allow"
+# item names and page text are unicode, and tests write it as it is
+non_ascii_literal = "allow"
+# contradicts the match ergonomics the code uses
+pattern_type_mismatch = "allow"
+# a crate's root re-exports are its public surface
+pub_use = "allow"
+# contradicts `pub_without_shorthand`: the code writes `pub(crate)`
+pub_with_shorthand = "allow"
+# `?` is how errors are returned
+question_mark_used = "allow"
+# std names parameters `f` and `v`, which the rule against one-letter names renames
+renamed_function_params = "allow"
+# `..` is how a pattern says it does not look at the other fields
+rest_pattern_accessible_field = "allow"
+# contradicts `mod_module_files`: a module is `name.rs` beside `name/`
+self_named_module_files = "allow"
+# contradicts `semicolon_inside_block`, which the code follows
+semicolon_outside_block = "allow"
+# a value is rebound under its name as it is narrowed or borrowed
+shadow_reuse = "allow"
+shadow_same = "allow"
+shadow_unrelated = "allow"
+# a function called once still names a step
+single_call_fn = "allow"
+# fires on every integration test, which has no test module
+tests_outside_test_module = "allow"
+# contradicts `separated_literal_suffix`: a suffix is written `1u8`
+unseparated_literal_suffix = "allow"
+# `unwrap_used` bans it outside tests already, and this one has no test switch
+unwrap_in_result = "allow"
+# a `_` arm says the rest are alike; pedantic's `match_wildcard_for_single_variants` catches the
+# arm that hides one variant
+wildcard_enum_match_arm = "allow"
+
+# its own workspace, apart from rmapi-rs's: it keeps its own lock, lints and release profile
+[workspace]
+members = ["testing"]
+resolver = "3"
+
+# the libraries rmapi-kt's Android AAR ships, built by cargo-ndk from Gradle:
+# smaller than release, with panics still unwinding so uniffi can turn them into exceptions.
+# The symbol table stays, since uniffi reads its metadata from it; the task strips what ships.
+[profile.android-release]
+inherits = "release"
+opt-level = "s"
+lto = true
+codegen-units = 1
+strip = "debuginfo"
+
+# for an ABI without the CPU's SHA and CRC instructions, which then hashes in software
+[profile.android-release.package.sha2]
+opt-level = 3
+
+[profile.android-release.package.crc32c]
+opt-level = 3

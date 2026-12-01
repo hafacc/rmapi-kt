@@ -6,14 +6,17 @@ build:
 
 comments:
   # Gate the public API on documentation (both off by default). Skip nested
-  # classes/objects so companions aren't required to carry their own KDoc.
+  # classes/objects so companions aren't required to carry their own KDoc. Tests are exempt,
+  # as by default; the default list predates the Android KMP plugin's androidDeviceTest.
   UndocumentedPublicClass:
     active: true
+    excludes: ['**/test/**', '**/androidTest/**', '**/commonTest/**', '**/jvmTest/**', '**/androidUnitTest/**', '**/androidInstrumentedTest/**', '**/jsTest/**', '**/iosTest/**', '**/androidDeviceTest/**']
     searchInNestedClass: false
     searchInInnerClass: false
     searchInInnerObject: false
   UndocumentedPublicFunction:
     active: true
+    excludes: ['**/test/**', '**/androidTest/**', '**/commonTest/**', '**/jvmTest/**', '**/androidUnitTest/**', '**/androidInstrumentedTest/**', '**/jsTest/**', '**/iosTest/**', '**/androidDeviceTest/**']
   # Per-property docs are noise on self-evident data-class fields.
   UndocumentedPublicProperty:
     active: false
@@ -42,4 +45,4 @@ complexity:
   # A test class holding many small cases is not the complexity this rule exists to catch;
   # splitting one to satisfy a line count would scatter related assertions for no gain.
   LargeClass:
-    excludes: ['**/test/**']
+    excludes: ['**/test/**', '**/jvmTest/**', '**/androidDeviceTest/**']
