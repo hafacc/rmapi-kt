@@ -7,6 +7,9 @@ use std::sync::Arc;
 /// the number of bytes from which crossing by address is cheaper
 pub(crate) const PARKED_FROM: usize = 8 * 1024;
 
+/// how many times its length a buffer's capacity may be and still be parked whole
+const PARKED_SLACK: usize = 2;
+
 /// the number of bytes from which the core parks bytes for the platform to copy
 #[uniffi::export]
 #[must_use]
@@ -14,10 +17,20 @@ pub const fn parked_from() -> u64 {
     PARKED_FROM as u64
 }
 
-/// bytes kept on this side of the boundary until the platform has copied them
-#[derive(Debug, uniffi::Object)]
+/// bytes kept on this side of the boundary until the platform has copied them, which nothing
+/// else in the core reads, since the platform may read them in place and write to them
+#[derive(uniffi::Object)]
 pub struct HeldBytes {
-    bytes: rmapi::Bytes,
+    bytes: Vec<u8>,
+}
+
+impl Debug for HeldBytes {
+    fn fmt(&self, formatter: &mut Formatter<'_>) -> fmt::Result {
+        formatter
+            .debug_tuple("HeldBytes")
+            .field(&self.bytes.len())
+            .finish()
+    }
 }
 
 /// bytes the platform holds, for the core to copy into its own memory
@@ -74,8 +87,14 @@ impl From<rmapi::Bytes> for Payload {
                 bytes: bytes.into(),
             }
         } else {
+            // the core's buffer when it holds it alone, and otherwise a copy, so the platform's
+            // bytes are its alone; a mostly empty buffer is copied rather than kept whole
+            let mut bytes = Vec::from(bytes);
+            if bytes.capacity() / PARKED_SLACK > bytes.len() {
+                bytes = bytes.as_slice().to_vec();
+            }
             Self::Parked {
-                address: u64::try_from(bytes.as_ptr().addr()).unwrap_or_default(),
+                address: u64::try_from(bytes.as_ptr().expose_provenance()).unwrap_or_default(),
                 size: bytes.len() as u64,
                 held: Arc::new(HeldBytes { bytes }),
             }
@@ -98,8 +117,14 @@ impl Payload {
     pub(crate) fn into_bytes(self) -> uniffi::Result<rmapi::Bytes> {
         match self {
             Self::Inline { bytes } => Ok(bytes.into()),
-            Self::Parked { held, .. } => Ok(held.bytes.clone()),
+            // the platform may be reading or writing them in place, and handing out the core's
+            // own bytes back to it is not something either platform does
+            Self::Parked { .. } => Err(TransportError::Failed {
+                reason: "the core's own bytes came back to it".to_owned(),
+            }
+            .into()),
             Self::Lent { lent, size } => {
+                // zeroed first: setting the length after the copy needs unsafe code
                 let mut bytes = vec![0; usize::try_from(size)?];
                 lent.copy_to(u64::try_from(bytes.as_mut_ptr().expose_provenance())?)?;
                 Ok(bytes.into())
@@ -136,12 +161,57 @@ mod tests {
         assert!(matches!(Payload::from(few.clone()), Payload::Inline { bytes } if bytes == few));
         let many = vec![9; PARKED_FROM];
         let parked = Payload::from(many.clone());
-        let Payload::Parked { address, size, .. } = &parked else {
+        let Payload::Parked {
+            held,
+            address,
+            size,
+        } = &parked
+        else {
             panic!("many bytes are parked");
         };
         assert!(*address != 0);
         assert_eq!(*size, many.len() as u64);
-        assert_eq!(parked.into_bytes().unwrap(), many);
+        assert_eq!(held.bytes, many);
+        assert_eq!(format!("{held:?}"), format!("HeldBytes({PARKED_FROM})"));
+        assert!(
+            parked.into_bytes().is_err(),
+            "parked bytes are not taken back"
+        );
+    }
+
+    #[test]
+    fn mostly_empty_buffers_are_copied_to_fit() {
+        let mut roomy = Vec::with_capacity(PARKED_FROM * 4);
+        roomy.resize(PARKED_FROM, 3);
+        let start = roomy.as_ptr().addr() as u64;
+        let Payload::Parked { held, address, .. } = Payload::from(roomy) else {
+            panic!("many bytes are parked");
+        };
+        assert_ne!(address, start, "a mostly empty buffer is copied");
+        assert_eq!(held.bytes.capacity(), PARKED_FROM);
+        assert_eq!(held.bytes, vec![3; PARKED_FROM]);
+    }
+
+    #[test]
+    fn bytes_are_parked_where_only_the_platform_reads_them() {
+        let alone = rmapi::Bytes::from(vec![5; PARKED_FROM]);
+        let start = alone.as_ptr().addr() as u64;
+        let Payload::Parked { address, .. } = Payload::from(alone) else {
+            panic!("many bytes are parked");
+        };
+        assert_eq!(
+            address, start,
+            "bytes the core holds alone are parked in place"
+        );
+        let shared = rmapi::Bytes::from(vec![6; PARKED_FROM]);
+        let Payload::Parked { address, .. } = Payload::from(shared.clone()) else {
+            panic!("many bytes are parked");
+        };
+        assert_ne!(
+            address,
+            shared.as_ptr().addr() as u64,
+            "shared bytes are copied"
+        );
     }
 
     /// a platform that is asked to copy its bytes, and says where to or refuses
