@@ -99,8 +99,8 @@ class CountingPlatform(
     val cloud: BenchCloud,
     val crossings: Crossings = Crossings(),
 ) : Platform {
-    override suspend fun <T> lending(bytes: ByteArray, block: suspend (BodySource?) -> T): T =
-        base.lending(bytes, block)
+    override suspend fun <T> lending(body: Body.Bytes, block: suspend (BodySource?) -> T): T =
+        base.lending(body, block)
 
     override val store: Store = CountingStore(base.store, crossings)
 

@@ -202,13 +202,18 @@ class OkHttpPlatformTest {
             }
             // a platform that wraps another by delegation lends as the other does
             val wrapping = object : Platform by platform {}
-            wrapping.lending(bytes) { lent ->
+            wrapping.lending(Body.Bytes(bytes)) { lent ->
                 assertEquals(BodySource.Stored(expected.sha256), lent)
                 assertEquals(expected, platform.hash(lent!!))
                 server.enqueue(MockResponse(code = 200))
                 platform.upload(put(), lent)
                 assertEquals(bytes.size.toLong(), server.takeRequest().bodySize)
             }
+            // given hashes are trusted rather than worked out again, as they are for a file
+            val claimed = BodyHashes(expected.sha256, 0u, 1)
+            assertEquals(claimed, platform.hash(BodySource.Given(Body.File(file.path, claimed))))
+            assertEquals(claimed, platform.hash(BodySource.Given(Body.Bytes(bytes, claimed))))
+            platform.lending(Body.Bytes(bytes, claimed)) { lent -> assertEquals(claimed, platform.hash(lent!!)) }
             assertEquals(0, store.size, "lent, not stored")
             val other = "another body".toByteArray()
             assertEquals(expected, onDisk.keep(Body.File(file.path)))

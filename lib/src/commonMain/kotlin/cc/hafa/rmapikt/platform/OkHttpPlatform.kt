@@ -172,8 +172,9 @@ public class OkHttpPlatform(
 
     private val lent = ConcurrentHashMap<FileHash, Lent>()
 
-    override suspend fun <T> lending(bytes: ByteArray, block: suspend (BodySource?) -> T): T {
-        val hashes = withContext(Dispatchers.Default) { hashesOf(bytes) }
+    override suspend fun <T> lending(body: Body.Bytes, block: suspend (BodySource?) -> T): T {
+        val bytes = body.bytes
+        val hashes = body.hashes ?: withContext(Dispatchers.Default) { hashesOf(bytes) }
         val hash = hashes.sha256
         lent.compute(hash) { _, held -> Lent(bytes, hashes, (held?.holders ?: 0) + 1) }
         try {

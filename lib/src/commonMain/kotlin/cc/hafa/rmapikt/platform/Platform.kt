@@ -280,10 +280,10 @@ public interface Platform {
     public suspend fun sleep(duration: Duration)
 
     /**
-     * Runs [block] with a source naming [bytes] that this platform hashes and sends from where
-     * they are while [block] runs, so they never cross into the core, or with null where it
-     * cannot, and the bytes are copied into the core instead. A platform that delegates to
-     * another with `by` keeps the other's.
+     * Runs [block] with a source naming [body] that this platform sends from where it is while
+     * [block] runs, so its bytes never cross into the core, hashing them unless [body] has its
+     * hashes, or with null where it cannot, and the bytes are copied into the core instead. A
+     * platform that delegates to another with `by` keeps the other's.
      */
-    public suspend fun <T> lending(bytes: ByteArray, block: suspend (BodySource?) -> T): T = block(null)
+    public suspend fun <T> lending(body: Body.Bytes, block: suspend (BodySource?) -> T): T = block(null)
 }

@@ -7,6 +7,15 @@ All notable changes to rmapi-kt are recorded here. The format follows
 
 ## [Unreleased]
 
+- Changed: `createDocument` with `Body.Bytes` that carry their hashes sends them without
+  reading the bytes to hash them again, as it already did for `Body.File`.
+- **Breaking:** `Platform.lending` takes the `Body.Bytes` to lend, so it can use their hashes;
+  a platform that overrides or calls it passes the body instead of its bytes:
+
+  | before | after |
+  |---|---|
+  | `lending(bytes: ByteArray, block)` | `lending(body: Body.Bytes, block)` |
+
 ## [0.9.0] - 2026-12-03
 
 - **Breaking:** rmapi-kt is published from `hafacc/rmapi-kt` again, tagged with its plain

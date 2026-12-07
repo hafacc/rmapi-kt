@@ -314,8 +314,8 @@ public class Client internal constructor(internal val ffi: FfiClient, internal v
     /**
      * Makes a document named [name] from [body] in [destination].
      *
-     * Bytes given to an [OkHttpPlatform] are hashed and sent from where they are, without a
-     * copy into the core. Throws [CreateDocumentException].
+     * Bytes given to an [OkHttpPlatform] are sent from where they are, without a copy into the
+     * core, and hashed unless they come with their hashes. Throws [CreateDocumentException].
      */
     public suspend fun createDocument(
         name: String,
@@ -330,7 +330,7 @@ public class Client internal constructor(internal val ffi: FfiClient, internal v
             is DocumentBody.Given -> {
                 val kind = body.kind.ffi()
                 when (val given = body.body) {
-                    is Body.Bytes -> platform.lending(given.bytes) { source ->
+                    is Body.Bytes -> platform.lending(given) { source ->
                         if (source == null) {
                             create(FfiDocumentBody.Given(given.ffi(), kind))
                         } else {
