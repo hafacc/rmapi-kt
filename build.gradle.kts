@@ -7,7 +7,7 @@ plugins {
     id("com.android.kotlin.multiplatform.library") version "9.4.1" apply false
     id("com.vanniktech.maven.publish") version "0.37.0" apply false
     id("io.gitlab.arturbosch.detekt") version "1.23.8" apply false
-    id("org.jetbrains.dokka") version "2.2.0" apply false
+    id("org.jetbrains.dokka") version "2.3.1" apply false
     id("org.jetbrains.kotlinx.kover") version "0.9.11" apply false
     id("ru.vyarus.animalsniffer") version "2.0.1" apply false
 }
